@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ChainView – Supply Chain Analytics</title>
+<meta name="claude:search" content="ChainView is a supply chain analytics dashboard with sign-in, live KPIs, line and bar charts, supplier performance tracking, inventory and shipment tables, control switches, a warehouse camera view and forms to add inventory items, shipments and suppliers. It has a clean light and dark business-intelligence look similar to Power BI or Tableau dashboards.">
+<style>
+:root{--bg:#f3f5fa;--card:#fff;--text:#0f172a;--muted:#64748b;--line:#e2e8f0;--brand:#0ea5e9;--brand2:#6366f1;--ok:#10b981;--warn:#f59e0b;--bad:#ef4444;--shadow:0 4px 18px rgba(15,23,42,.07);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a0f1e;--card:#131a2e;--text:#e6ebf7;--muted:#94a3b8;--line:#242d47;--shadow:0 4px 18px rgba(0,0,0,.4);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a0f1e;--card:#131a2e;--text:#e6ebf7;--muted:#94a3b8;--line:#242d47;--shadow:0 4px 18px rgba(0,0,0,.4);color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+button,input,select{font:inherit;color:inherit}.hidden{display:none!important}
+.login{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr}
+.hero{background:linear-gradient(135deg,var(--brand2),var(--brand));color:#fff;padding:56px;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.hero h1{font-size:38px;margin:0;line-height:1.15}.hero p{margin:0;opacity:.92;max-width:430px}
+.hero ul{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
+.lbox{display:flex;align-items:center;justify-content:center;padding:32px}
+.lcard{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:32px;box-shadow:var(--shadow)}
+.lcard h2{margin:0 0 4px}.sub{color:var(--muted);margin:0 0 16px;font-size:14px}
+label.l{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}
+.inp{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--bg);outline:none}
+.inp:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(14,165,233,.25)}
+.pw{position:relative}.pw button{position:absolute;right:6px;top:5px;border:0;background:none;cursor:pointer;color:var(--muted);padding:6px 8px}
+.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:600;cursor:pointer;background:var(--brand);color:#fff}
+.btn:hover{filter:brightness(1.08)}.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}.btn.full{width:100%;margin-top:20px}.btn.sm{padding:6px 11px;font-size:13px}
+.err{color:var(--bad);font-size:13px;min-height:20px;margin-top:10px}.hint{font-size:12px;color:var(--muted);margin-top:14px;text-align:center}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+aside{background:var(--card);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.logo{font-weight:800;font-size:20px;padding:4px 10px 16px;display:flex;gap:8px;align-items:center}
+.logo i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--brand2),var(--brand));display:grid;place-items:center;font-style:normal;color:#fff}
+.nav{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;border:0;background:none;cursor:pointer;color:var(--muted);text-align:left;font-weight:600;width:100%}
+.nav:hover{background:var(--bg)}.nav.active{background:rgba(14,165,233,.14);color:var(--brand)}.spacer{flex:1}
+main{padding:24px 28px;max-width:1240px;width:100%}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.top h2{margin:0;font-size:24px}.top small{color:var(--muted)}
+.user{display:flex;gap:10px;align-items:center}.avatar{width:36px;height:36px;border-radius:50%;background:var(--brand2);color:#fff;display:grid;place-items:center;font-weight:700;text-transform:uppercase}
+.grid{display:grid;gap:16px}.kpis{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+.kpi span{color:var(--muted);font-size:13px}.kpi b{font-size:28px;display:block}.kpi em{font-style:normal;font-size:12px;font-weight:600}
+.up{color:var(--ok)}.dn{color:var(--bad)}
+.two{grid-template-columns:2fr 1fr;margin-bottom:16px}
+.live{display:inline-flex;gap:6px;align-items:center;font-size:12px;color:var(--ok);font-weight:600}.live:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);animation:p 1.4s infinite}
+@keyframes p{50%{opacity:.3}}
+svg.ch{width:100%;height:auto;display:block}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-size:12px;text-transform:uppercase}
+.pill{padding:2px 10px;border-radius:20px;font-size:12px;font-weight:600}.p-ok{background:rgba(16,185,129,.15);color:var(--ok)}.p-warn{background:rgba(245,158,11,.18);color:var(--warn)}.p-bad{background:rgba(239,68,68,.15);color:var(--bad)}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:var(--brand)}
+.ctl{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}.ctl:last-child{border:0}.ctl small{color:var(--muted);display:block}
+.sw{position:relative;width:46px;height:26px;flex:none}.sw input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:1}
+.sw span{position:absolute;inset:0;background:var(--line);border-radius:26px;transition:.2s}.sw span:before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--ok)}.sw input:checked+span:before{transform:translateX(20px)}
+.cam{background:#000;border-radius:12px;overflow:hidden;position:relative;aspect-ratio:16/9}.cam video,.cam canvas{width:100%;height:100%;object-fit:cover;display:block}
+.rec{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.6);color:#fff;padding:3px 10px;border-radius:20px;font-size:12px}.ts{position:absolute;bottom:8px;right:10px;color:#fff;font:12px monospace}
+.frm{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end}.frm label{font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px}
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));right:20px;background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;box-shadow:var(--shadow)}
+@media(max-width:860px){.login{grid-template-columns:1fr}.hero{padding:32px}.hero h1{font-size:28px}.two{grid-template-columns:1fr}
+.app{grid-template-columns:1fr}aside{position:fixed;bottom:0;top:auto;left:0;right:0;height:auto;flex-direction:row;z-index:5;border-right:0;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+.logo,.spacer,#lo2{display:none}.nav{flex-direction:column;gap:2px;font-size:11px;padding:6px;justify-content:center;align-items:center}main{padding:18px 16px 96px}}
+</style>
+</head>
+<body>
+<section class="login" id="login">
+  <div class="hero">
+    <div class="logo" style="padding:0"><i>◆</i> ChainView</div>
+    <h1>See your entire supply chain in real time.</h1>
+    <p>Track orders, inventory and supplier performance, and control warehouse operations from one dashboard.</p>
+    <ul><li>✓ Live KPIs and trend charts</li><li>✓ Supplier scorecards</li><li>✓ Warehouse camera and controls</li></ul>
+  </div>
+  <div class="lbox"><div class="lcard">
+    <h2>Sign in</h2><p class="sub">Use your analyst account to continue</p>
+    <label class="l" for="u">Username</label>
+    <input class="inp" id="u" type="text" autocomplete="username" placeholder="Enter username" autocapitalize="none" spellcheck="false">
+    <label class="l" for="p">Password</label>
+    <div class="pw"><input class="inp" id="p" type="password" autocomplete="current-password" placeholder="Enter password"><button type="button" id="eye">Show</button></div>
+    <div class="err" id="err"></div>
+    <button class="btn full" id="go" type="button">Sign in</button>
+    <div class="hint">Demo: <b>admin</b> / <b>admin123</b> · <b>analyst</b> / <b>analyst123</b> (view-only)</div>
+  </div></div>
+</section>
+
+<div class="app hidden" id="app">
+  <aside>
+    <div class="logo"><i>◆</i> ChainView</div>
+    <button class="nav active" data-v="ov">📊 <span>Overview</span></button>
+    <button class="nav" data-v="sup">🏭 <span>Suppliers</span></button>
+    <button class="nav" data-v="inv">📦 <span>Inventory</span></button>
+    <button class="nav" data-v="ops">🎛 <span>Operations</span></button>
+    <div class="spacer"></div>
+    <button class="nav" id="theme">🌓 <span>Theme</span></button>
+    <button class="nav" id="lo2">⎋ <span>Log out</span></button>
+  </aside>
+  <main>
+    <div class="top">
+      <div><h2 id="title">Overview</h2><small>Updated <span id="upd">now</span> · <span class="live" id="liveTag">Live</span></small></div>
+      <div class="user"><div class="avatar" id="av"></div><div><b id="uname"></b><br><small id="role"></small></div><button class="btn ghost sm" id="lo">Log out</button></div>
+    </div>
+
+    <div id="v-ov">
+      <div class="grid kpis" id="kpis"></div>
+      <div class="grid two">
+        <div class="card"><b>Orders per hour</b> <small style="color:var(--muted)">(live)</small><svg class="ch" id="line" viewBox="0 0 600 220"></svg></div>
+        <div class="card"><b>Shipments by status</b><svg class="ch" id="bars" viewBox="0 0 300 220"></svg></div>
+      </div>
+      <div class="card" style="margin-bottom:16px"><b>Add shipment</b><div class="frm" style="margin-top:12px"><div><label>Route</label><input class="inp" id="hRoute" placeholder="Pune → Mumbai"></div><div><label>Carrier</label><input class="inp" id="hCar" placeholder="DHL"></div><div><label>ETA</label><input class="inp" id="hEta" placeholder="15 Dec"></div><div><label>Status</label><select class="inp" id="hSt"><option>Processing</option><option>In transit</option><option>Delivered</option><option>Delayed</option></select></div><button class="btn" id="hAdd" type="button">Add shipment</button></div></div>
+      <div class="card scroll"><b>Recent shipments</b><table style="margin-top:8px"><thead><tr><th>ID</th><th>Route</th><th>Carrier</th><th>ETA</th><th>Status</th><th></th></tr></thead><tbody id="ship"></tbody></table></div>
+    </div>
+
+    <div id="v-sup" class="hidden"><div class="card" style="margin-bottom:16px"><b>Add supplier</b><div class="frm" style="margin-top:12px"><div><label>Name</label><input class="inp" id="sName" placeholder="Acme Parts"></div><div><label>Region</label><select class="inp" id="sReg"><option>Asia</option><option>Europe</option><option>N. America</option><option>S. America</option><option>Africa</option></select></div><div><label>On-time %</label><input class="inp" id="sOtd" type="number" min="0" max="100" placeholder="92"></div><div><label>Quality %</label><input class="inp" id="sQ" type="number" min="0" max="100" placeholder="96"></div><div><label>Lead time (days)</label><input class="inp" id="sLt" type="number" min="0" placeholder="8"></div><button class="btn" id="sAdd" type="button">Add supplier</button></div></div>
+      <div class="card scroll"><b>Supplier performance</b><table style="margin-top:8px"><thead><tr><th>Supplier</th><th>Region</th><th>On-time</th><th>Quality</th><th>Lead time</th><th>Rating</th><th></th></tr></thead><tbody id="sup"></tbody></table></div></div>
+
+    <div id="v-inv" class="hidden"><div class="card" style="margin-bottom:16px"><b>Add inventory item</b><div class="frm" style="margin-top:12px"><div><label>SKU</label><input class="inp" id="iSku" placeholder="SKU-106"></div><div><label>Product</label><input class="inp" id="iName" placeholder="Rubber seals"></div><div><label>In stock</label><input class="inp" id="iStock" type="number" min="0" placeholder="1200"></div><div><label>Capacity</label><input class="inp" id="iCap" type="number" min="1" placeholder="3000"></div><div><label>Reorder point</label><input class="inp" id="iRop" type="number" min="0" placeholder="500"></div><button class="btn" id="iAdd" type="button">Add item</button></div></div>
+      <div class="card scroll"><b>Inventory levels</b><table style="margin-top:8px"><thead><tr><th>SKU</th><th>Product</th><th>Stock</th><th>Level</th><th>Reorder point</th><th>Status</th><th></th></tr></thead><tbody id="inv"></tbody></table></div></div>
+
+    <div id="v-ops" class="hidden">
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
+        <div class="card"><b>Controls</b><div id="ctls"></div></div>
+        <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>📹 Warehouse camera</b><button class="btn sm" id="camBtn">Start camera</button></div><br>
+          <div class="cam"><video id="vid" autoplay muted playsinline class="hidden"></video><canvas id="sim" width="640" height="360"></canvas><div class="rec" id="recl">DEMO FEED</div><div class="ts" id="ts"></div></div>
+          <p class="sub" style="margin:10px 0 0">Uses your device camera when allowed, otherwise shows a simulated dock feed.</p></div>
+      </div>
+    </div>
+  </main>
+</div>
+<div class="toast hidden" id="toast"></div>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var USERS={admin:{p:"admin123",role:"Administrator",edit:1},analyst:{p:"analyst123",role:"Analyst (view-only)",edit:0}};
+var me=null,N=function(a,b){return a+Math.random()*(b-a)};
+var K={orders:1284,otif:94.2,inv:4.8,cost:182,d:[0,0,0,0]};
+var series=[];for(var i=0;i<24;i++)series.push(Math.round(N(40,90)));
+var status={"Delivered":142,"In transit":86,"Delayed":17,"Processing":54};
+var SH=[["SH-4021","Shanghai → Rotterdam","Maersk","12 Dec","In transit"],["SH-4022","Mumbai → Dubai","DHL","09 Dec","Delivered"],["SH-4023","Chicago → Dallas","FedEx","10 Dec","Delayed"],["SH-4024","Hamburg → Lyon","DB Schenker","11 Dec","In transit"],["SH-4025","Bengaluru → Singapore","Blue Dart","13 Dec","Processing"],["SH-4026","Osaka → Los Angeles","ONE","18 Dec","In transit"]];
+var SU=[["Apex Components","Asia",96,98.1,6],["Nordic Packaging","Europe",91,96.4,9],["Delta Metals","N. America",84,93.2,12],["Sunrise Textiles","Asia",89,95.0,10],["Rhine Chemicals","Europe",78,91.7,15]];
+var IV=[["SKU-101","Lithium cells",1840,2500,800],["SKU-102","Circuit boards",620,1500,700],["SKU-103","Steel casings",3100,4000,1200],["SKU-104","Packaging film",450,2000,600],["SKU-105","Wiring harness",1520,2200,500]];
+var CT=[["autoreorder","Auto-reorder low stock","Create purchase orders at reorder point",1],["alerts","Delay alerts","Notify when a shipment slips",1],["dock","Dock doors open","Inbound dock 1–4",0],["conv","Conveyor line B","Sorting conveyor",1],["night","Night mode lighting","Warehouse lighting schedule",0]];
+var CS={};CT.forEach(function(c){CS[c[0]]=c[3]});
+var live=true;
+function toast(m){var t=$("toast");t.textContent=m;t.classList.remove("hidden");clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.add("hidden")},2200)}
+function getU(){try{return sessionStorage.getItem("cv_user")}catch(e){return window._cu||null}}
+function setU(u){try{if(u)sessionStorage.setItem("cv_user",u);else sessionStorage.removeItem("cv_user")}catch(e){}window._cu=u}
+function login(){var u=$("u").value.trim().toLowerCase(),p=$("p").value;
+ if(!u||!p){$("err").textContent="Please enter both username and password.";return}
+ if(USERS[u]&&USERS[u].p===p){$("err").textContent="";setU(u);enter(u)}else{$("err").textContent="Incorrect username or password.";$("p").value="";$("p").focus()}}
+function enter(u){me=u;$("login").classList.add("hidden");$("app").classList.remove("hidden");$("uname").textContent=u;$("role").textContent=USERS[u].role;$("av").textContent=u[0];renderAll();show("ov")}
+function logout(){stopCam();setU(null);me=null;$("app").classList.add("hidden");$("login").classList.remove("hidden");$("u").value="";$("p").value="";$("u").focus()}
+$("go").onclick=login;[$("u"),$("p")].forEach(function(e){e.addEventListener("keydown",function(ev){if(ev.key==="Enter")login()})});
+$("eye").onclick=function(){var p=$("p"),s=p.type==="password";p.type=s?"text":"password";this.textContent=s?"Hide":"Show"};
+$("lo").onclick=$("lo2").onclick=logout;
+var T={ov:"Overview",sup:"Suppliers",inv:"Inventory",ops:"Operations"};
+function show(v){["ov","sup","inv","ops"].forEach(function(k){$("v-"+k).classList.toggle("hidden",k!==v)});document.querySelectorAll(".nav[data-v]").forEach(function(b){b.classList.toggle("active",b.dataset.v===v)});$("title").textContent=T[v];if(v==="ops")startSim();if(v==="ov")drawCharts()}
+document.querySelectorAll(".nav[data-v]").forEach(function(b){b.onclick=function(){show(b.dataset.v)}});
+$("theme").onclick=function(){var r=document.documentElement,d=r.getAttribute("data-theme"),dark=d?d==="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.setAttribute("data-theme",dark?"light":"dark")};
+function pill(s){var c={"Delivered":"ok","In transit":"ok","Processing":"warn","Delayed":"bad","OK":"ok","Low":"warn","Critical":"bad"}[s]||"ok";return'<span class="pill p-'+c+'">'+s+'</span>'}
+function renderKpis(){var d=K.d;var items=[["Orders today",Math.round(K.orders).toLocaleString(),d[0],"%"],["On-time in-full",K.otif.toFixed(1)+"%",d[1],"pts"],["Inventory turns",K.inv.toFixed(1)+"x",d[2],"x"],["Cost per order","$"+K.cost.toFixed(0),-d[3],"$"]];
+ $("kpis").innerHTML=items.map(function(k){var up=k[2]>=0;return'<div class="card kpi"><span>'+k[0]+'</span><b>'+k[1]+'</b><em class="'+(up?"up":"dn")+'">'+(up?"▲ ":"▼ ")+Math.abs(k[2]).toFixed(1)+k[3]+' vs last tick</em></div>'}).join("")}
+function drawCharts(){var W=600,H=220,m=28,mx=Math.max.apply(null,series)+10,pts=series.map(function(v,i){return[m+i*(W-m-10)/(series.length-1),H-m-(v/mx)*(H-m-14)]});
+ var g="";for(var i=0;i<4;i++){var y=14+i*(H-m-14)/3;g+='<line x1="'+m+'" x2="'+(W-10)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/><text x="2" y="'+(y+4)+'" font-size="10" fill="var(--muted)">'+Math.round(mx-i*mx/3)+'</text>'}
+ var path=pts.map(function(p,i){return(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)}).join(" ");
+ $("line").innerHTML=g+'<path d="'+path+' L'+pts[pts.length-1][0]+" "+(H-m)+" L"+m+" "+(H-m)+' Z" fill="var(--brand)" opacity=".12"/><path d="'+path+'" fill="none" stroke="var(--brand)" stroke-width="2.5" stroke-linejoin="round"/><text x="'+m+'" y="'+(H-8)+'" font-size="10" fill="var(--muted)">24h ago</text><text x="'+(W-40)+'" y="'+(H-8)+'" font-size="10" fill="var(--muted)">now</text>';
+ var ks=Object.keys(status),cols=["var(--ok)","var(--brand)","var(--bad)","var(--warn)"],bm=Math.max.apply(null,ks.map(function(k){return status[k]})),b="";
+ ks.forEach(function(k,i){var h=(status[k]/bm)*150,x=20+i*70;b+='<rect x="'+x+'" y="'+(180-h)+'" width="46" height="'+h+'" rx="6" fill="'+cols[i]+'"/><text x="'+(x+23)+'" y="'+(172-h)+'" text-anchor="middle" font-size="11" fill="var(--text)">'+status[k]+'</text><text x="'+(x+23)+'" y="198" text-anchor="middle" font-size="9" fill="var(--muted)">'+k+'</text>'});$("bars").innerHTML=b}
+function renderTables(){$("ship").innerHTML=SH.map(function(r,i){return'<tr><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+pill(r[4])+'</td><td><button class="btn ghost sm" data-d="ship:'+i+'">Delete</button></td></tr>'}).join("");
+ $("sup").innerHTML=SU.map(function(s,i){var c=s[2]>=90?"ok":s[2]>=82?"warn":"bad";return'<tr><td><b>'+s[0]+'</b></td><td>'+s[1]+'</td><td><div class="bar"><i style="width:'+s[2]+'%"></i></div>'+s[2]+'%</td><td>'+s[3]+'%</td><td>'+s[4]+' days</td><td><span class="pill p-'+c+'">'+(c==="ok"?"Excellent":c==="warn"?"Fair":"At risk")+'</span></td><td><button class="btn ghost sm" data-d="sup:'+i+'">Delete</button></td></tr>'}).join("");
+ $("inv").innerHTML=IV.map(function(r,i){var pc=Math.round(r[2]/r[3]*100),st=r[2]<r[4]?"Critical":r[2]<r[4]*1.6?"Low":"OK";return'<tr><td>'+r[0]+'</td><td><b>'+r[1]+'</b></td><td>'+r[2].toLocaleString()+'</td><td><div class="bar"><i style="width:'+pc+'%"></i></div></td><td>'+r[4]+'</td><td>'+pill(st)+'</td><td><button class="btn ghost sm" data-d="inv:'+i+'">Delete</button></td></tr>'}).join("")}
+function persist(){try{localStorage.setItem("cv_data",JSON.stringify({SH:SH,SU:SU,IV:IV}))}catch(e){}}
+function loadData(){try{var x=JSON.parse(localStorage.getItem("cv_data")||"null");if(x){[[SH,x.SH],[SU,x.SU],[IV,x.IV]].forEach(function(p){if(p[1]){p[0].length=0;p[1].forEach(function(r){p[0].push(r)})}})}}catch(e){}}
+function need(){if(!USERS[me].edit){toast("View-only account");return false}return true}
+function num(id){return parseFloat($(id).value)}
+function clr(a){a.forEach(function(i){$(i).value=""})}
+$("iAdd").onclick=function(){if(!need())return;var s=$("iSku").value.trim(),n=$("iName").value.trim(),st=num("iStock"),cp=num("iCap"),rp=num("iRop");if(!s||!n||isNaN(st)||isNaN(cp)||isNaN(rp)||cp<=0){toast("Fill in all inventory fields");return}IV.push([s,n,st,cp,rp]);persist();renderTables();clr(["iSku","iName","iStock","iCap","iRop"]);toast("Item added")};
+$("sAdd").onclick=function(){if(!need())return;var n=$("sName").value.trim(),o=num("sOtd"),q=num("sQ"),l=num("sLt");if(!n||isNaN(o)||isNaN(q)||isNaN(l)){toast("Fill in all supplier fields");return}SU.push([n,$("sReg").value,Math.min(100,o),Math.min(100,q),l]);persist();renderTables();clr(["sName","sOtd","sQ","sLt"]);toast("Supplier added")};
+$("hAdd").onclick=function(){if(!need())return;var r=$("hRoute").value.trim(),c=$("hCar").value.trim(),e=$("hEta").value.trim(),s=$("hSt").value;if(!r||!c||!e){toast("Fill in route, carrier and ETA");return}SH.unshift(["SH-"+String(Date.now()).slice(-4),r,c,e,s]);status[s]=(status[s]||0)+1;persist();renderTables();drawCharts();clr(["hRoute","hCar","hEta"]);toast("Shipment added")};
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-d]");if(!b||!me)return;if(!need())return;var p=b.dataset.d.split(":"),a={ship:SH,sup:SU,inv:IV}[p[0]];if(p[0]==="ship"){var k=a[+p[1]][4];status[k]=Math.max(0,status[k]-1)}a.splice(+p[1],1);persist();renderTables();drawCharts();toast("Item removed")});
+function renderCtl(){$("ctls").innerHTML=CT.map(function(c){return'<div class="ctl"><div><b>'+c[1]+'</b><small>'+c[2]+'</small></div><label class="sw"><input type="checkbox" data-k="'+c[0]+'" '+(CS[c[0]]?"checked":"")+'><span></span></label></div>'}).join("");
+ $("ctls").querySelectorAll("input").forEach(function(i){i.onchange=function(){if(!USERS[me].edit){toast("View-only account");i.checked=!i.checked;return}CS[i.dataset.k]=i.checked?1:0;toast(i.parentNode.parentNode.querySelector("b").textContent+": "+(i.checked?"ON":"OFF"))}})}
+function renderAll(){loadData();renderKpis();drawCharts();renderTables();renderCtl()}
+setInterval(function(){if(!me||!live)return;var o=K.orders,t=K.otif,v=K.inv,c=K.cost;
+ K.orders+=N(1,9);K.otif=Math.min(99.5,Math.max(88,K.otif+N(-.4,.4)));K.inv=Math.max(3,K.inv+N(-.05,.05));K.cost=Math.max(150,K.cost+N(-2,2));
+ K.d=[(K.orders-o)/o*100,K.otif-t,K.inv-v,K.cost-c];series.shift();series.push(Math.round(N(40,95)));
+ status["In transit"]+=Math.round(N(-1,2));status["Delivered"]+=Math.round(N(0,2));status["Delayed"]=Math.max(5,status["Delayed"]+Math.round(N(-1,1)));
+ renderKpis();if(!$("v-ov").classList.contains("hidden"))drawCharts();$("upd").textContent=new Date().toLocaleTimeString()},2000);
+$("liveTag").onclick=function(){live=!live;this.textContent=live?"Live":"Paused";this.style.opacity=live?1:.5;this.style.cursor="pointer"};$("liveTag").style.cursor="pointer";
+var stream=null,simT=null;
+function startSim(){if(simT||stream)return;var x=$("sim").getContext("2d"),f=0;simT=setInterval(function(){f++;var g=x.createLinearGradient(0,0,0,360);g.addColorStop(0,"#1c2540");g.addColorStop(1,"#0b1120");x.fillStyle=g;x.fillRect(0,0,640,360);
+ for(var r=0;r<3;r++){x.fillStyle="#2e3a5f";x.fillRect(30,60+r*90,580,8);for(var c=0;c<9;c++){x.fillStyle=["#b4793c","#a06a34","#c58a4a"][(r+c)%3];x.fillRect(44+c*62,30+r*90,48,30)}}
+ var px=(f*5)%760-60;x.fillStyle="#f59e0b";x.fillRect(px,300,56,34);x.fillStyle="#222";x.fillRect(px+4,332,12,10);x.fillRect(px+40,332,12,10);
+ for(var i=0;i<300;i++){x.fillStyle="rgba(255,255,255,"+Math.random()*.07+")";x.fillRect(Math.random()*640,Math.random()*360,2,2)}},80)}
+setInterval(function(){$("ts").textContent=new Date().toLocaleString()},1000);
+function stopCam(){if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}$("vid").classList.add("hidden");$("sim").classList.remove("hidden");$("recl").textContent="DEMO FEED";$("camBtn").textContent="Start camera";startSim()}
+$("camBtn").onclick=function(){if(stream){stopCam();return}if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast("Camera unavailable – showing demo feed");return}
+ navigator.mediaDevices.getUserMedia({video:true}).then(function(s){stream=s;clearInterval(simT);simT=null;$("vid").srcObject=s;$("vid").classList.remove("hidden");$("sim").classList.add("hidden");$("recl").textContent="LIVE";$("camBtn").textContent="Stop camera"}).catch(function(){toast("Camera permission denied or blocked – showing demo feed")})};
+var cu=getU();if(cu&&USERS[cu])enter(cu);
+})();
+</script>
+</body>
+</html>
